@@ -18,6 +18,7 @@ import {
   Coins,
   Layers,
   CreditCard,
+  LayoutDashboard,
 } from "lucide-react";
 import { SheetName, SidebarItem, sheetToSlugMap } from "./types";
 
@@ -115,6 +116,36 @@ export default function Sidebar({ selectedSheet, onSelectSheet }: SidebarProps) 
 
           {/* Navigation Links */}
           <nav className="space-y-6 mt-6">
+            {/* Ringkasan Category */}
+            <div>
+              <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-4 mb-2">
+                Ringkasan
+              </div>
+              <div className="space-y-1">
+                <button
+                  onClick={() => {
+                    router.push("/dashboard");
+                    setIsOpen(false);
+                  }}
+                  className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 group relative ${
+                    pathname === "/dashboard"
+                      ? "bg-blue-50 text-blue-900 border border-blue-100/50"
+                      : "text-slate-600 hover:text-blue-900 hover:bg-slate-50 border border-transparent"
+                  }`}
+                >
+                  <LayoutDashboard
+                    className={`h-4.5 w-4.5 flex-shrink-0 transition-transform duration-200 group-hover:scale-110 ${
+                      pathname === "/dashboard" ? "text-blue-900" : "text-slate-400 group-hover:text-blue-900"
+                    }`}
+                  />
+                  <span className="truncate">Dashboard Ringkasan</span>
+                  {pathname === "/dashboard" && (
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-blue-900" />
+                  )}
+                </button>
+              </div>
+            </div>
+
             {/* Database Sheets Category */}
             <div>
               <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-4 mb-2">
