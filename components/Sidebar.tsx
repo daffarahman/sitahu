@@ -67,13 +67,13 @@ export default function Sidebar({ selectedSheet, onSelectSheet }: SidebarProps) 
   return (
     <>
       {/* Mobile Toggle Button */}
-      <div className="flex items-center justify-between bg-white border-b border-slate-200 p-4 md:hidden text-slate-900 w-full sticky top-0 z-50">
+      <div className="flex items-center justify-between bg-white border-b border-slate-200 p-4 md:hidden text-slate-900 w-full sticky top-0 z-30">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl overflow-hidden flex-shrink-0">
             <img src="/logo.png" alt="SITAHU logo" className="w-full h-full object-cover" />
           </div>
           <span className="font-bold text-lg tracking-tight text-blue-900">
-            Admin Tahu
+            SITAHU Macro
           </span>
         </div>
         <button
@@ -95,7 +95,7 @@ export default function Sidebar({ selectedSheet, onSelectSheet }: SidebarProps) 
 
       {/* Sidebar Navigation */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-40 w-64 md:w-72 bg-white border-r border-slate-200 flex flex-col justify-between transform transition-transform duration-300 ease-in-out md:translate-x-0 ${isOpen ? "translate-x-0" : "-translate-x-full"
+        className={`fixed top-0 bottom-0 left-0 z-50 w-64 md:w-72 bg-white border-r border-slate-200 flex flex-col justify-between transform transition-transform duration-300 ease-in-out md:translate-x-0 ${isOpen ? "translate-x-0" : "-translate-x-full"
           } md:sticky h-screen`}
       >
         {/* Header/Logo Section */}
@@ -127,16 +127,14 @@ export default function Sidebar({ selectedSheet, onSelectSheet }: SidebarProps) 
                     router.push("/dashboard");
                     setIsOpen(false);
                   }}
-                  className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 group relative ${
-                    pathname === "/dashboard"
+                  className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 group relative ${pathname === "/dashboard"
                       ? "bg-blue-50 text-blue-900 border border-blue-100/50"
                       : "text-slate-600 hover:text-blue-900 hover:bg-slate-50 border border-transparent"
-                  }`}
+                    }`}
                 >
                   <LayoutDashboard
-                    className={`h-4.5 w-4.5 flex-shrink-0 transition-transform duration-200 group-hover:scale-110 ${
-                      pathname === "/dashboard" ? "text-blue-900" : "text-slate-400 group-hover:text-blue-900"
-                    }`}
+                    className={`h-4.5 w-4.5 flex-shrink-0 transition-transform duration-200 group-hover:scale-110 ${pathname === "/dashboard" ? "text-blue-900" : "text-slate-400 group-hover:text-blue-900"
+                      }`}
                   />
                   <span className="truncate">Dashboard Ringkasan</span>
                   {pathname === "/dashboard" && (

@@ -51,6 +51,7 @@ interface FinansialRow {
 interface PenjualanRow {
   jenisTahu: string;
   jumlahTerjual?: number;
+  jumlahLoyang?: number;
 }
 
 interface DashboardData {
@@ -153,7 +154,7 @@ function DashboardContent() {
   const pctPemasukan = totalFinansial > 0 ? (totalPemasukan / totalFinansial) * 100 : 100;
   const pctPengeluaran = totalFinansial > 0 ? (totalPengeluaran / totalFinansial) * 100 : 0;
 
-  const maxSales = Math.max(...chartPenjualanTahu.map((item) => item.jumlahTerjual || 0), 1);
+  const maxSales = Math.max(...chartPenjualanTahu.map((item) => item.jumlahTerjual ?? item.jumlahLoyang ?? 0), 1);
   const isNegativeLaba = (kpis.estimasiLabaBersihHariIni || 0) < 0;
 
   return (
@@ -280,7 +281,7 @@ function DashboardContent() {
               <div className="bg-white p-5 rounded-2xl border border-slate-200 flex items-center justify-between">
                 <div className="space-y-1">
                   <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Estimasi Laba Bersih Hari Ini</p>
-                  <p className={`text-2xl font-black ${isNegativeLaba ? "text-red-650" : "text-slate-900"}`}>
+                  <p className={`text-2xl font-black ${isNegativeLaba ? "text-red-600" : "text-slate-900"}`}>
                     {formatRupiah(kpis.estimasiLabaBersihHariIni ?? 0)}
                   </p>
                 </div>
@@ -352,7 +353,7 @@ function DashboardContent() {
                         <div className="text-right">
                           <span
                             className={`text-xs font-bold ${
-                              item.tipe === "Pemasukan" ? "text-emerald-600" : "text-red-650"
+                              item.tipe === "Pemasukan" ? "text-emerald-600" : "text-red-600"
                             }`}
                           >
                             {item.tipe === "Pemasukan" ? "+" : "-"} {formatRupiah(item.nominal || 0)}
@@ -381,12 +382,13 @@ function DashboardContent() {
                       </div>
                     ) : (
                       chartPenjualanTahu.map((item, idx) => {
-                        const pct = ((item.jumlahTerjual || 0) / maxSales) * 100;
+                        const qty = item.jumlahTerjual ?? item.jumlahLoyang ?? 0;
+                        const pct = (qty / maxSales) * 100;
                         return (
                           <div key={idx} className="space-y-1.5">
                             <div className="flex justify-between text-xs font-semibold">
                               <span className="text-slate-800">{item.jenisTahu}</span>
-                              <span className="text-blue-900">{item.jumlahTerjual} Loyang</span>
+                              <span className="text-blue-900">{qty} Loyang</span>
                             </div>
                             <div className="w-full h-3 bg-slate-100 rounded-full border border-slate-200 overflow-hidden">
                               <div
