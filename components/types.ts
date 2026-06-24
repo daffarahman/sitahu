@@ -95,3 +95,23 @@ export interface RowCashflow {
   "Nominal": number;
   "Saldo": number;
 }
+
+export const slugToSheetMap = {
+  "daftar-produk": "Produk",
+  "pengeluaran-operasional": "Pengeluaran Operasional",
+  "log-bahan-baku": "Log Bahan Baku",
+  "log-transaksi": "Log Transaksi",
+  "piutang-pelanggan": "Piutang Pelanggan",
+  "stok-harian": "Stok Harian",
+  "cashflow": "Cashflow",
+} as const;
+
+export const sheetToSlugMap = {
+  "Produk": "daftar-produk",
+  "Pengeluaran Operasional": "pengeluaran-operasional",
+  "Log Bahan Baku": "log-bahan-baku",
+  "Log Transaksi": "log-transaksi",
+  "Piutang Pelanggan": "piutang-pelanggan",
+  "Stok Harian": "stok-harian",
+  "Cashflow": "cashflow",
+} as const;

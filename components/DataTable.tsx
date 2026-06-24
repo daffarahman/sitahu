@@ -34,23 +34,40 @@ export default function DataTable({ sheetName, data, isLoading, error }: DataTab
     return new Intl.NumberFormat("id-ID").format(num);
   };
 
-  // Helper: Format Date strings nicely (e.g. YYYY-MM-DD -> DD MMM YYYY)
+  // Helper: Format Date strings to MM/DD/YYYY
   const formatDate = (val: any): string => {
     if (!val) return "-";
-    const dateStr = String(val);
-    // Matches YYYY-MM-DD
+    const dateStr = String(val).trim();
+    
+    // Check if it's already MM/DD/YYYY
+    if (/^\d{2}\/\d{2}\/\d{4}$/.test(dateStr)) {
+      return dateStr;
+    }
+
+    // Matches YYYY-MM-DD or standard ISO date string
     if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr) || /^\d{4}-\d{2}-\d{2}T/.test(dateStr)) {
       try {
         const d = new Date(dateStr);
         if (!isNaN(d.getTime())) {
-          return new Intl.DateTimeFormat("id-ID", {
-            day: "numeric",
-            month: "short",
-            year: "numeric",
-          }).format(d);
+          const month = String(d.getMonth() + 1).padStart(2, "0");
+          const day = String(d.getDate()).padStart(2, "0");
+          const year = d.getFullYear();
+          return `${month}/${day}/${year}`;
         }
       } catch (e) {}
     }
+
+    // Attempt parsing other valid date formats
+    try {
+      const d = new Date(dateStr);
+      if (!isNaN(d.getTime())) {
+        const month = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        const year = d.getFullYear();
+        return `${month}/${day}/${year}`;
+      }
+    } catch (e) {}
+
     return dateStr;
   };
 
@@ -81,8 +98,8 @@ export default function DataTable({ sheetName, data, isLoading, error }: DataTab
     // Success / Healthy / Paid statuses
     if (["lunas", "aman", "aktif", "success", "selesai", "masuk"].includes(lower)) {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/50">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
           {text}
         </span>
       );
@@ -94,8 +111,8 @@ export default function DataTable({ sheetName, data, isLoading, error }: DataTab
       lower.includes("perhatian")
     ) {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
-          <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200/50">
+          <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
           {text}
         </span>
       );
@@ -107,8 +124,8 @@ export default function DataTable({ sheetName, data, isLoading, error }: DataTab
       lower.includes("belum")
     ) {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-red-400 border border-red-500/20">
-          <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-700 border border-red-200/50">
+          <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
           {text}
         </span>
       );
@@ -116,7 +133,7 @@ export default function DataTable({ sheetName, data, isLoading, error }: DataTab
 
     // Fallback status badge
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-300 border border-zinc-700">
+      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
         {text}
       </span>
     );
@@ -125,7 +142,7 @@ export default function DataTable({ sheetName, data, isLoading, error }: DataTab
   // Helper: Format and render cells dynamically based on the header configurations
   const renderCell = (header: string, value: any) => {
     if (value === null || value === undefined || value === "") {
-      return <span className="text-zinc-600">-</span>;
+      return <span className="text-slate-400">-</span>;
     }
 
     if (isUrl(value)) {
@@ -134,7 +151,7 @@ export default function DataTable({ sheetName, data, isLoading, error }: DataTab
           href={value}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-amber-500 hover:text-amber-400 hover:underline font-medium transition-colors"
+          className="inline-flex items-center gap-1 text-blue-900 hover:text-blue-800 hover:underline font-medium transition-colors"
         >
           <span>Lihat Bukti</span>
           <ExternalLink className="h-3 w-3" />
@@ -147,11 +164,11 @@ export default function DataTable({ sheetName, data, isLoading, error }: DataTab
     }
 
     if (isCurrencyColumn(header)) {
-      return <span className="font-semibold text-zinc-200">{formatRupiah(value)}</span>;
+      return <span className="font-semibold text-slate-900">{formatRupiah(value)}</span>;
     }
 
     if (header.toLowerCase().includes("tanggal")) {
-      return <span className="text-zinc-300">{formatDate(value)}</span>;
+      return <span className="text-slate-700">{formatDate(value)}</span>;
     }
 
     // Numeric matching
@@ -162,16 +179,16 @@ export default function DataTable({ sheetName, data, isLoading, error }: DataTab
       if (!isNaN(num)) {
         if (isSelisih) {
           if (num > 0) {
-            return <span className="text-emerald-400 font-medium">+{formatNumber(num)}</span>;
+            return <span className="text-emerald-600 font-medium">+{formatNumber(num)}</span>;
           } else if (num < 0) {
-            return <span className="text-red-400 font-medium">{formatNumber(num)}</span>;
+            return <span className="text-red-600 font-medium">{formatNumber(num)}</span>;
           }
         }
-        return <span className="text-zinc-300 font-medium">{formatNumber(num)}</span>;
+        return <span className="text-slate-700 font-medium">{formatNumber(num)}</span>;
       }
     }
 
-    return <span className="text-zinc-300">{String(value)}</span>;
+    return <span className="text-slate-700">{String(value)}</span>;
   };
 
   // Headers are resolved from the keys of the first object dynamically
@@ -187,12 +204,12 @@ export default function DataTable({ sheetName, data, isLoading, error }: DataTab
   return (
     <div className="w-full space-y-6">
       {/* Table Top Header & Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-zinc-950 p-6 rounded-2xl border border-zinc-900 shadow-md">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200">
         <div>
-          <h2 className="text-xl font-bold text-white tracking-tight">
+          <h2 className="text-xl font-bold text-slate-900 tracking-tight">
             Data {sheetName}
           </h2>
-          <p className="text-xs text-zinc-400 mt-1">
+          <p className="text-xs text-slate-500 mt-1">
             {isLoading
               ? "Menghubungkan ke Google Sheets..."
               : `Ditemukan ${filteredData.length} records ${
@@ -204,28 +221,28 @@ export default function DataTable({ sheetName, data, isLoading, error }: DataTab
         {/* Search bar */}
         {!error && data.length > 0 && (
           <div className="relative max-w-sm w-full">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-450" />
             <input
               type="text"
               placeholder={`Cari di sheet ${sheetName}...`}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-zinc-900 border border-zinc-800 hover:border-zinc-700 focus:border-amber-500 text-sm text-zinc-100 pl-10 pr-4 py-2.5 rounded-xl transition-colors placeholder-zinc-500 outline-none focus:ring-1 focus:ring-amber-500/20"
+              className="w-full bg-white border border-slate-200 hover:border-slate-350 focus:border-blue-900 text-sm text-slate-900 pl-10 pr-4 py-2.5 rounded-xl transition-colors placeholder-slate-400 outline-none focus:ring-1 focus:ring-blue-900/20"
             />
           </div>
         )}
       </div>
 
       {/* Main Table Content */}
-      <div className="bg-zinc-950 rounded-2xl border border-zinc-900 overflow-hidden shadow-xl">
+      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
         {/* Error State */}
         {error && (
           <div className="p-8 text-center flex flex-col items-center justify-center">
-            <div className="p-3 bg-red-500/10 text-red-500 rounded-2xl border border-red-500/20 mb-4 animate-bounce">
+            <div className="p-3 bg-red-50 text-red-550 rounded-2xl border border-red-200 mb-4 animate-bounce">
               <AlertCircle className="h-6 w-6" />
             </div>
-            <h3 className="font-bold text-white text-lg">Terjadi Kesalahan</h3>
-            <p className="text-zinc-400 text-sm max-w-md mt-1">{error}</p>
+            <h3 className="font-bold text-slate-900 text-lg">Terjadi Kesalahan</h3>
+            <p className="text-slate-500 text-sm max-w-md mt-1">{error}</p>
           </div>
         )}
 
@@ -234,20 +251,20 @@ export default function DataTable({ sheetName, data, isLoading, error }: DataTab
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="border-b border-zinc-900 bg-zinc-900/40">
+                <tr className="border-b border-slate-200 bg-slate-50">
                   {[1, 2, 3, 4, 5].map((i) => (
                     <th key={i} className="px-6 py-4">
-                      <div className="h-4 bg-zinc-800 rounded-md w-24 animate-pulse" />
+                      <div className="h-4 bg-slate-200 rounded-md w-24 animate-pulse" />
                     </th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {[1, 2, 3, 4, 5, 6].map((rowIdx) => (
-                  <tr key={rowIdx} className="border-b border-zinc-900/50">
+                  <tr key={rowIdx} className="border-b border-slate-100">
                     {[1, 2, 3, 4, 5].map((colIdx) => (
                       <td key={colIdx} className="px-6 py-4">
-                        <div className="h-4 bg-zinc-800/60 rounded-md w-full animate-pulse" />
+                        <div className="h-4 bg-slate-100 rounded-md w-full animate-pulse" />
                       </td>
                     ))}
                   </tr>
@@ -263,11 +280,11 @@ export default function DataTable({ sheetName, data, isLoading, error }: DataTab
             {filteredData.length === 0 ? (
               // Empty State
               <div className="py-16 text-center flex flex-col items-center justify-center">
-                <div className="p-4 bg-zinc-900/80 border border-zinc-800 text-zinc-500 rounded-3xl mb-4">
+                <div className="p-4 bg-slate-50 border border-slate-100 text-slate-450 rounded-3xl mb-4">
                   <Inbox className="h-8 w-8" />
                 </div>
-                <h3 className="font-bold text-white text-lg">Tidak Ada Data</h3>
-                <p className="text-zinc-500 text-sm mt-1 max-w-xs">
+                <h3 className="font-bold text-slate-900 text-lg">Tidak Ada Data</h3>
+                <p className="text-slate-500 text-sm mt-1 max-w-xs">
                   {searchQuery
                     ? "Tidak ada data yang cocok dengan kata kunci pencarian Anda."
                     : `Belum ada record data untuk sheet "${sheetName}".`}
@@ -276,24 +293,24 @@ export default function DataTable({ sheetName, data, isLoading, error }: DataTab
             ) : (
               // Table Render
               <div className="overflow-x-auto">
-                <table className="w-full border-collapse text-left text-sm text-zinc-300">
+                <table className="w-full border-collapse text-left text-sm text-slate-700">
                   <thead>
-                    <tr className="border-b border-zinc-900 bg-zinc-900/30">
+                    <tr className="border-b border-slate-200 bg-slate-50">
                       {headers.map((header) => (
                         <th
                           key={header}
-                          className="px-6 py-4 font-semibold text-zinc-200 tracking-wider whitespace-nowrap"
+                          className="px-6 py-4 font-semibold text-slate-900 tracking-wider whitespace-nowrap"
                         >
                           {header}
                         </th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-zinc-900/50">
+                  <tbody className="divide-y divide-slate-100">
                     {filteredData.map((row, rowIdx) => (
                       <tr
                         key={rowIdx}
-                        className="hover:bg-zinc-900/30 transition-colors duration-150"
+                        className="hover:bg-slate-50 transition-colors duration-150"
                       >
                         {headers.map((header) => (
                           <td
